@@ -11,6 +11,8 @@ import os
 
 from astropy.io import fits
 
+from modules.preprocessing.frame_io import set_reduction_keys
+
 logger = logging.getLogger(__name__)
 
 
@@ -40,12 +42,13 @@ def crop_center(frame, size, header=None):
         return cropped
     header = header.copy()
     c = (size - 1) / 2.
-    header["CUTSIZE"] = (size, "cutout side (pix)")
-    header["STARX"] = (c, "star x in this frame (0-indexed)")
-    header["STARY"] = (c, "star y in this frame (0-indexed)")
+    values = {"CUTSIZE": (size, "cutout side (pix)"),
+              "STARX": (c, "star x in this frame (0-indexed)"),
+              "STARY": (c, "star y in this frame (0-indexed)")}
     for key in ("CUTX0", "CUTY0"):
         if key in header:
-            header[key] = header[key] + start
+            values[key] = (header[key] + start, header.comments[key])
+    set_reduction_keys(header, values)
     return cropped, header
 
 
